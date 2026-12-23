@@ -3,6 +3,7 @@ import type { StyleProp, ViewStyle } from "react-native";
 import type { Province, ProvinceId } from "../data/provinces";
 import type { Municipality } from "../data/municipalities";
 import type { MapTheme } from "./theme";
+import type { PaletteName } from "../rendering/palettes";
 
 export type { Province, ProvinceId } from "../data/provinces";
 export type { Municipality } from "../data/municipalities";
@@ -139,10 +140,13 @@ export interface DominicanRepublicMapProps {
   /** Overall visual theme (chrome, background, default fills). Defaults to the
    * light preset. Use `MAP_THEME_DARK`, or spread a preset to brand it. */
   theme?: MapTheme;
+  /** Named built-in scale (e.g. "amber") or a custom scale, used when
+   * `colorScale` is not set. */
+  palette?: PaletteName | readonly string[];
   data?: ProvinceData;
   /** Low-level color overrides. When omitted, derived from `theme`. */
   colors?: Partial<MapColors>;
-  /** Hex colors, low to high. Overrides the theme's scale. */
+  /** Hex colors, low to high. Overrides the theme's scale and `palette`. */
   colorScale?: readonly string[];
   valueMin?: number;
   valueMax?: number;
