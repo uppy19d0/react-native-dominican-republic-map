@@ -1,4 +1,4 @@
-import { Circle, G, Path, Rect } from "react-native-svg";
+import { Circle, Ellipse, G, Path, Rect } from "react-native-svg";
 import type { MapMarkerIcon } from "../models/types";
 
 /** Built-in marker glyphs, drawn centered on (0,0) in viewBox units. */
@@ -7,18 +7,31 @@ export function MarkerIcon({
   size = 7,
   fill,
   stroke,
+  shadow = false,
 }: {
   icon?: MapMarkerIcon;
   size?: number;
   fill: string;
   stroke: string;
+  /** Draws a soft ground shadow under the marker. */
+  shadow?: boolean;
 }) {
   const s = size / 12;
+  const ground = shadow ? (
+    <Ellipse cx={0} cy={size * 0.95} rx={size * 0.95} ry={size * 0.42} fill="#0f172a" opacity={0.28} />
+  ) : null;
   if (icon === "dot") {
-    return <Circle cx={0} cy={0} r={size} fill={fill} stroke={stroke} strokeWidth={2} />;
+    return (
+      <>
+        {ground}
+        <Circle cx={0} cy={0} r={size} fill={fill} stroke={stroke} strokeWidth={2} />
+      </>
+    );
   }
   return (
-    <G scale={s}>
+    <>
+      {ground}
+      <G scale={s}>
       {icon === "pin" ? (
         <>
           <Path d="M0 -15C-7.7 -15 -14 -8.7 -14 -1c0 10.2 14 21 14 21S14 9.2 14 -1C14 -8.7 7.7 -15 0 -15Z" fill={fill} stroke={stroke} strokeWidth={2} />
@@ -67,6 +80,7 @@ export function MarkerIcon({
       ) : (
         <Circle cx={0} cy={0} r={12} fill={fill} stroke={stroke} strokeWidth={2.5} />
       )}
-    </G>
+      </G>
+    </>
   );
 }

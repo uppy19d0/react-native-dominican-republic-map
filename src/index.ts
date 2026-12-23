@@ -42,6 +42,12 @@ export {
   toggleSelection,
 } from "./rendering/colors";
 export type { DataDomain } from "./rendering/colors";
+export {
+  MAP_THEME_DARK,
+  MAP_THEME_LIGHT,
+  themeColors,
+} from "./models/theme";
+export type { MapTheme } from "./models/theme";
 export type {
   DominicanRepublicMapProps,
   MapColors,

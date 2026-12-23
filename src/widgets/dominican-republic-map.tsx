@@ -6,10 +6,8 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { Circle, G, Text as SvgText } from "react-native-svg";
+import Svg, { Circle, G, Line, Path, Text as SvgText } from "react-native-svg";
 import {
-  DEFAULT_COLORS,
-  DEFAULT_COLOR_SCALE,
   getDataDomain,
   resolveProvinceFill,
   toggleSelection,
@@ -22,11 +20,17 @@ import {
   type Province,
   type ProvinceId,
 } from "../data/provinces";
+import { MAP_THEME_LIGHT, themeColors } from "../models/theme";
 import { AnimatedFillPath } from "./animated-fill-path";
 import { MapLegend } from "./map-legend";
 import { MarkerIcon } from "../rendering/marker-icon";
 import { MunicipalityMap } from "./municipality-map";
-import { findProvinceByName, getProvince, normalizeProvinceSearch } from "../geography/provinces";
+import {
+  findProvinceByName,
+  getProvince,
+  normalizeProvinceSearch,
+} from "../geography/provinces";
+import { getProvinceMunicipalities } from "../geography/municipalities";
 import type { DominicanRepublicMapProps, MapMessages } from "../models/types";
 import { ZoomableSvg, type ZoomApi } from "./zoomable-svg";
 
@@ -41,12 +45,25 @@ interface Callout {
   title: string;
   subtitle?: string;
   value?: string;
+  /** 0..1 position of the value in the data domain, for the metric bar. */
+  fraction?: number;
+}
+
+/** A small magnifier glyph for the search field. */
+function SearchIcon({ color }: { color: string }) {
+  return (
+    <Svg width={16} height={16} viewBox="0 0 24 24">
+      <Circle cx={11} cy={11} r={7} stroke={color} strokeWidth={2.2} fill="none" />
+      <Line x1={16.2} y1={16.2} x2={21} y2={21} stroke={color} strokeWidth={2.2} strokeLinecap="round" />
+    </Svg>
+  );
 }
 
 export function DominicanRepublicMap({
   style,
   testID,
   accessibilityLabel = `Mapa de ${MAP_NAME_ES}`,
+  theme: themeProp,
   data,
   colors: colorOverrides,
   colorScale,
@@ -93,14 +110,15 @@ export function DominicanRepublicMap({
   const [query, setQuery] = useState("");
   const zoomApi = useRef<ZoomApi | null>(null);
 
+  const theme = themeProp ?? MAP_THEME_LIGHT;
   const focused = focusedProvince === undefined ? ownFocused : focusedProvince;
   const setFocused = (id: ProvinceId | null) => {
     if (focusedProvince === undefined) setOwnFocused(id);
     onFocusedProvinceChange?.(id);
   };
   const selected = selectedProvinces ?? ownSelection;
-  const colors = { ...DEFAULT_COLORS, ...colorOverrides };
-  const scale = colorScale?.length ? colorScale : DEFAULT_COLOR_SCALE;
+  const colors = { ...themeColors(theme), ...colorOverrides };
+  const scale = colorScale?.length ? colorScale : theme.colorScale;
   const domain = useMemo(
     () => getDataDomain(data, valueMin, valueMax),
     [data, valueMin, valueMax],
@@ -116,10 +134,18 @@ export function DominicanRepublicMap({
 
   const calloutFor = (province: Province): Callout => {
     const entry = data?.[province.id];
+    const count = getProvinceMunicipalities(province.id).length;
+    const subtitle = count > 0 ? `${province.region} · ${count} municipios` : province.region;
+    const numeric = typeof entry?.value === "number" ? entry.value : undefined;
+    const fraction =
+      numeric != null && domain && domain.max > domain.min
+        ? Math.min(1, Math.max(0, (numeric - domain.min) / (domain.max - domain.min)))
+        : undefined;
     return {
       title: province.name,
-      subtitle: province.region,
+      subtitle,
       value: entry?.label ?? (entry?.value != null ? String(entry.value) : undefined),
+      fraction,
     };
   };
 
@@ -189,10 +215,11 @@ export function DominicanRepublicMap({
     if (province) {
       return (
         <MunicipalityMap
-          style={[styles.container, style]}
+          style={[styles.container, { backgroundColor: theme.background, borderRadius: theme.radius }, style]}
           province={province}
           data={municipalityData}
           colors={colorOverrides}
+          theme={theme}
           getMunicipalityStyle={getMunicipalityStyle}
           animated={animated}
           messages={municipalityMessages}
@@ -209,11 +236,21 @@ export function DominicanRepublicMap({
     }
   }
 
+  const showGlow = theme.accentGlow !== "transparent";
+
   return (
-    <View style={[styles.container, style]} testID={testID}>
+    <View
+      style={[
+        styles.container,
+        { backgroundColor: theme.background, borderRadius: theme.radius },
+        style,
+      ]}
+      testID={testID}
+    >
       <ZoomableSvg
         animated={animated}
         apiRef={zoomApi}
+        theme={theme}
         accessibility={{
           accessible: true,
           accessibilityRole: "image",
@@ -232,14 +269,21 @@ export function DominicanRepublicMap({
       >
         {PROVINCES.map((province) => {
           const entry = data?.[province.id];
+          const isSelected = selected.includes(province.id);
           const state = {
             pressed: pressedId === province.id,
-            selected: selected.includes(province.id),
+            selected: isSelected,
             disabled: isDisabled(province.id),
             data: entry,
           };
           const custom = getProvinceStyle?.(province, state);
-          return (
+          const stroke =
+            custom?.stroke ??
+            (isSelected ? theme.selectedStroke : entry?.stroke ?? colors.defaultStroke);
+          const sWidth =
+            custom?.strokeWidth ??
+            (isSelected ? Math.max(strokeWidth * 2, 1.4) : strokeWidth);
+          const fillPath = (
             <AnimatedFillPath
               key={province.id}
               testID={province.id}
@@ -248,8 +292,8 @@ export function DominicanRepublicMap({
                 custom?.fill ??
                 resolveProvinceFill({ ...state, domain, colorScale: scale, colors })
               }
-              stroke={custom?.stroke ?? entry?.stroke ?? colors.defaultStroke}
-              strokeWidth={custom?.strokeWidth ?? strokeWidth}
+              stroke={stroke}
+              strokeWidth={sWidth}
               opacity={custom?.opacity}
               disabled={state.disabled}
               onPress={() => activate(province)}
@@ -265,6 +309,21 @@ export function DominicanRepublicMap({
               animated={animated}
             />
           );
+          if (isSelected && showGlow && !custom) {
+            return (
+              <G key={province.id}>
+                <Path
+                  d={province.path}
+                  fill="none"
+                  stroke={theme.accentGlow}
+                  strokeWidth={Math.max(strokeWidth * 3, 2.5)}
+                  strokeLinejoin="round"
+                />
+                {fillPath}
+              </G>
+            );
+          }
+          return fillPath;
         })}
 
         {showLabels
@@ -274,7 +333,7 @@ export function DominicanRepublicMap({
                 x={province.labelX}
                 // Baseline offset: alignmentBaseline differs between platforms.
                 y={province.labelY + 4}
-                fill={colors.label}
+                fill={theme.label}
                 fontSize={11}
                 fontWeight="700"
                 textAnchor="middle"
@@ -295,6 +354,7 @@ export function DominicanRepublicMap({
                 size={marker.size}
                 fill={marker.color ?? colors.markerFill}
                 stroke={colors.markerStroke}
+                shadow={theme.elevation > 0}
               />
             )}
             {onMarkerPress || showCallout ? (
@@ -320,24 +380,55 @@ export function DominicanRepublicMap({
 
       {showSearch ? (
         <View style={styles.search} pointerEvents="box-none">
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            placeholder={searchPlaceholder}
-            placeholderTextColor="#94a3b8"
-            style={styles.searchInput}
-            returnKeyType="search"
-            onSubmitEditing={() => {
-              const found = findProvinceByName(query);
-              if (found) {
-                activate(found);
-                zoomApi.current?.zoomToBounds(found.bounds);
-                setQuery("");
-              }
-            }}
-          />
+          <View
+            style={[
+              styles.searchBox,
+              {
+                backgroundColor: theme.surface,
+                borderColor: theme.border,
+                shadowColor: "#0f172a",
+                shadowOpacity: 0.14,
+                shadowRadius: 8,
+                shadowOffset: { width: 0, height: 4 },
+                elevation: theme.elevation,
+              },
+            ]}
+          >
+            <SearchIcon color={theme.onSurfaceMuted} />
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              placeholder={searchPlaceholder}
+              placeholderTextColor={theme.onSurfaceMuted}
+              style={[styles.searchInput, { color: theme.onSurface }]}
+              returnKeyType="search"
+              onSubmitEditing={() => {
+                const found = findProvinceByName(query);
+                if (found) {
+                  activate(found);
+                  zoomApi.current?.zoomToBounds(found.bounds);
+                  setQuery("");
+                }
+              }}
+            />
+            {query.length > 0 ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Limpiar búsqueda"
+                hitSlop={8}
+                onPress={() => setQuery("")}
+              >
+                <Text style={{ color: theme.onSurfaceMuted, fontSize: 14 }}>✕</Text>
+              </Pressable>
+            ) : null}
+          </View>
           {matches.length > 0 ? (
-            <View style={styles.results}>
+            <View
+              style={[
+                styles.results,
+                { backgroundColor: theme.surface, borderColor: theme.border },
+              ]}
+            >
               {matches.map((province) => (
                 <Pressable
                   key={province.id}
@@ -349,8 +440,12 @@ export function DominicanRepublicMap({
                     setQuery("");
                   }}
                 >
-                  <Text style={styles.resultText}>{province.name}</Text>
-                  <Text style={styles.resultMeta}>{province.region}</Text>
+                  <Text style={[styles.resultText, { color: theme.onSurface }]}>
+                    {province.name}
+                  </Text>
+                  <Text style={[styles.resultMeta, { color: theme.onSurfaceMuted }]}>
+                    {province.region}
+                  </Text>
                 </Pressable>
               ))}
             </View>
@@ -359,30 +454,73 @@ export function DominicanRepublicMap({
       ) : null}
 
       {showLegend && domain ? (
-        <View style={styles.legend} pointerEvents="none">
-          <MapLegend colorScale={scale} min={domain.min} max={domain.max} title={legendTitle} />
+        <View
+          style={[styles.legend, { bottom: showCallout && callout ? 128 : 10 }]}
+          pointerEvents="none"
+        >
+          <MapLegend
+            colorScale={scale}
+            min={domain.min}
+            max={domain.max}
+            title={legendTitle}
+            theme={theme}
+          />
         </View>
       ) : null}
 
       {showCallout && callout ? (
-        <View style={styles.callout}>
-          <View style={styles.calloutBody}>
-            <Text style={styles.calloutTitle}>{callout.title}</Text>
-            {callout.subtitle ? (
-              <Text style={styles.calloutSubtitle}>{callout.subtitle}</Text>
-            ) : null}
-            {callout.value ? (
-              <Text style={styles.calloutValue}>{callout.value}</Text>
-            ) : null}
+        <View
+          style={[
+            styles.callout,
+            {
+              backgroundColor: theme.surface,
+              borderColor: theme.border,
+              shadowColor: "#0f172a",
+              shadowOpacity: 0.2,
+              shadowRadius: 16,
+              shadowOffset: { width: 0, height: -4 },
+              elevation: theme.elevation + 2,
+            },
+          ]}
+        >
+          <View style={[styles.grab, { backgroundColor: theme.border }]} />
+          <View style={styles.calloutRow}>
+            <View style={styles.calloutBody}>
+              <Text style={[styles.calloutTitle, { color: theme.onSurface }]}>
+                {callout.title}
+              </Text>
+              {callout.subtitle ? (
+                <Text style={[styles.calloutSubtitle, { color: theme.onSurfaceMuted }]}>
+                  {callout.subtitle}
+                </Text>
+              ) : null}
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Cerrar"
+              hitSlop={8}
+              onPress={() => setCallout(null)}
+            >
+              <Text style={[styles.calloutClose, { color: theme.onSurfaceMuted }]}>✕</Text>
+            </Pressable>
           </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Cerrar"
-            hitSlop={8}
-            onPress={() => setCallout(null)}
-          >
-            <Text style={styles.calloutClose}>✕</Text>
-          </Pressable>
+          {callout.value ? (
+            <View style={styles.metric}>
+              <Text style={[styles.metricValue, { color: theme.accent }]}>
+                {callout.value}
+              </Text>
+              {callout.fraction != null ? (
+                <View style={styles.metricBarWrap}>
+                  <View style={[styles.metricTrack, { backgroundColor: theme.border }]}>
+                    <View
+                      style={{ flex: Math.max(0.02, callout.fraction), backgroundColor: theme.accent }}
+                    />
+                    <View style={{ flex: 1 - Math.max(0.02, callout.fraction) }} />
+                  </View>
+                </View>
+              ) : null}
+            </View>
+          ) : null}
         </View>
       ) : null}
     </View>
@@ -395,44 +533,53 @@ const styles = StyleSheet.create({
     aspectRatio: MAP_WIDTH / MAP_HEIGHT,
     overflow: "hidden",
   },
-  search: { position: "absolute", top: 8, left: 8, right: 8 },
-  searchInput: {
-    backgroundColor: "#ffffff",
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: "#e2e8f0",
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    fontSize: 14,
-    color: "#0f172a",
-  },
-  results: {
-    backgroundColor: "#ffffff",
-    borderRadius: 10,
-    marginTop: 4,
-    borderWidth: 1,
-    borderColor: "#e2e8f0",
-    overflow: "hidden",
-  },
-  result: { paddingVertical: 9, paddingHorizontal: 12 },
-  resultText: { fontSize: 14, color: "#0f172a" },
-  resultMeta: { fontSize: 11, color: "#64748b" },
-  legend: { position: "absolute", left: 8, bottom: 8 },
-  callout: {
-    position: "absolute",
-    left: 8,
-    right: 8,
-    bottom: 8,
+  search: { position: "absolute", top: 10, left: 10, right: 10 },
+  searchBox: {
     flexDirection: "row",
-    alignItems: "flex-start",
-    backgroundColor: "#0f172a",
-    borderRadius: 12,
+    alignItems: "center",
+    gap: 8,
+    borderRadius: 14,
+    borderWidth: 1,
     paddingVertical: 10,
     paddingHorizontal: 14,
   },
+  searchInput: { flex: 1, fontSize: 14, padding: 0 },
+  results: {
+    borderRadius: 14,
+    marginTop: 6,
+    borderWidth: 1,
+    overflow: "hidden",
+  },
+  result: { paddingVertical: 9, paddingHorizontal: 14 },
+  resultText: { fontSize: 14 },
+  resultMeta: { fontSize: 11 },
+  legend: { position: "absolute", left: 10 },
+  callout: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    borderWidth: 1,
+    paddingTop: 8,
+    paddingBottom: 16,
+    paddingHorizontal: 18,
+  },
+  grab: {
+    width: 40,
+    height: 4,
+    borderRadius: 2,
+    alignSelf: "center",
+    marginBottom: 12,
+  },
+  calloutRow: { flexDirection: "row", alignItems: "flex-start" },
   calloutBody: { flex: 1 },
-  calloutTitle: { color: "#ffffff", fontSize: 15, fontWeight: "700" },
-  calloutSubtitle: { color: "#cbd5e1", fontSize: 12, marginTop: 1 },
-  calloutValue: { color: "#93c5fd", fontSize: 18, fontWeight: "800", marginTop: 4 },
-  calloutClose: { color: "#94a3b8", fontSize: 16, paddingLeft: 10 },
+  calloutTitle: { fontSize: 19, fontWeight: "700" },
+  calloutSubtitle: { fontSize: 12, marginTop: 2 },
+  calloutClose: { fontSize: 16, paddingLeft: 10 },
+  metric: { flexDirection: "row", alignItems: "flex-end", marginTop: 14, gap: 12 },
+  metricValue: { fontSize: 32, fontWeight: "800", lineHeight: 34 },
+  metricBarWrap: { flex: 1, paddingBottom: 6 },
+  metricTrack: { height: 6, borderRadius: 3, overflow: "hidden", flexDirection: "row" },
 });
