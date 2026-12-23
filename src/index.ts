@@ -48,6 +48,8 @@ export {
   themeColors,
 } from "./models/theme";
 export type { MapTheme } from "./models/theme";
+export { MAP_PALETTES, colorByRegion, resolvePalette } from "./rendering/palettes";
+export type { PaletteName } from "./rendering/palettes";
 export type {
   DominicanRepublicMapProps,
   MapColors,

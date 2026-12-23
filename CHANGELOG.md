@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Named palettes (`MAP_PALETTES`: blue, teal, green, amber, rose, purple, indigo, slate) selectable via the new `palette` prop.
+- `colorByRegion(regionColors)` builds per-province fills from a region → color map.
+- The theme object (`MapTheme`) is unchanged; these add quick, consistent color options on top of it.
+
 ## 0.2.0
 
 - New `MapTheme` with `MAP_THEME_LIGHT` and `MAP_THEME_DARK` presets, passed as `theme`. One value styles the whole UI (background gradient, search, zoom, legend, callout, markers) and the default province fills and choropleth scale. `themeColors()` bridges a theme into `MapColors`; `colors`, `colorScale`, `getProvinceStyle` and `getMunicipalityStyle` still override it.

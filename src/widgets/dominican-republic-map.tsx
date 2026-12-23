@@ -21,6 +21,7 @@ import {
   type ProvinceId,
 } from "../data/provinces";
 import { MAP_THEME_LIGHT, themeColors } from "../models/theme";
+import { resolvePalette } from "../rendering/palettes";
 import { AnimatedFillPath } from "./animated-fill-path";
 import { MapLegend } from "./map-legend";
 import { MarkerIcon } from "../rendering/marker-icon";
@@ -64,6 +65,7 @@ export function DominicanRepublicMap({
   testID,
   accessibilityLabel = `Mapa de ${MAP_NAME_ES}`,
   theme: themeProp,
+  palette,
   data,
   colors: colorOverrides,
   colorScale,
@@ -118,7 +120,9 @@ export function DominicanRepublicMap({
   };
   const selected = selectedProvinces ?? ownSelection;
   const colors = { ...themeColors(theme), ...colorOverrides };
-  const scale = colorScale?.length ? colorScale : theme.colorScale;
+  const scale = colorScale?.length
+    ? colorScale
+    : resolvePalette(palette) ?? theme.colorScale;
   const domain = useMemo(
     () => getDataDomain(data, valueMin, valueMax),
     [data, valueMin, valueMax],
