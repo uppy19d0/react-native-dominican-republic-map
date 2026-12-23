@@ -1,4 +1,4 @@
-import { MAP_HEIGHT, MAP_MIN_X, MAP_MIN_Y, MAP_WIDTH } from "./data/provinces";
+import { MAP_HEIGHT, MAP_MIN_X, MAP_MIN_Y, MAP_WIDTH } from "../data/provinces";
 
 /** Map transform, in viewBox units so it survives rotation and resizing. */
 export interface ZoomState {

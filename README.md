@@ -51,13 +51,40 @@ export function MapScreen() {
 
 A full screen is in [`example/App.tsx`](https://github.com/uppy19d0/react-native-dominican-republic-map/blob/main/example/App.tsx).
 
+## Theming
+
+Pass a `theme` for a cohesive, professional look. Two presets are provided, and
+`colors` / `colorScale` / `getProvinceStyle` still override the theme per
+province.
+
+```tsx
+import {
+  DominicanRepublicMap,
+  MAP_THEME_DARK,
+  MAP_THEME_LIGHT,
+} from "react-native-dominican-republic-map";
+
+<DominicanRepublicMap theme={MAP_THEME_DARK} data={data} showLegend showSearch />;
+
+// Brand it by spreading a preset:
+const brand = {
+  ...MAP_THEME_LIGHT,
+  accent: "#047857",
+  colorScale: ["#d1fae5", "#10b981", "#065f46"],
+};
+```
+
+The theme drives the background, the bottom-sheet callout, the zoom pill, the
+legend, the search box and marker colors, plus the default province fills.
+
 ## Props
 
 | Prop | Default | Purpose |
 | --- | --- | --- |
+| `theme` | light | `MapTheme` preset (`MAP_THEME_LIGHT` / `MAP_THEME_DARK`) that styles the whole UI |
 | `data` | | Value, fills, `disabled` and label by province id |
-| `colorScale`, `valueMin`, `valueMax` | blue scale | Choropleth colors for numeric values |
-| `colors` | | Global palette |
+| `colorScale`, `valueMin`, `valueMax` | theme scale | Choropleth colors for numeric values (override the theme) |
+| `colors` | | Low-level palette override |
 | `getProvinceStyle` | | Style per province and state |
 | `selectionMode` | `"single"` | `none`, `single` or `multiple` |
 | `selectedProvinces`, `defaultSelectedProvinces` | | Controlled or initial selection |

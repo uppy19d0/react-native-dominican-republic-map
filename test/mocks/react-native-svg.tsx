@@ -14,7 +14,14 @@ export const Path = ({ testID, d, fill }: Props) => (
 export const Circle = ({ testID, r, fill }: Props) => (
   <circle data-testid={testID} r={r} fill={fill} />
 );
-export const Rect = ({ testID }: Props) => <rect data-testid={testID} />;
+export const Rect = ({ testID, fill }: Props) => (
+  <rect data-testid={testID} fill={fill} />
+);
+export const Line = (_: Props) => <line />;
+export const Ellipse = ({ fill }: Props) => <ellipse fill={fill} />;
+export const Defs = ({ children }: Props) => <defs>{children}</defs>;
+export const LinearGradient = ({ children }: Props) => <g>{children}</g>;
+export const Stop = ({ stopColor }: Props) => <stop stop-color={stopColor} />;
 export const Text = ({ x, y, children }: Props) => (
   <text x={x} y={y}>
     {children}

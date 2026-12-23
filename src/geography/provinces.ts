@@ -1,4 +1,4 @@
-import { PROVINCES, type Province, type ProvinceId } from "./data/provinces";
+import { PROVINCES, type Province, type ProvinceId } from "../data/provinces";
 
 const BY_ID = new Map<string, Province>(PROVINCES.map((p) => [p.id, p]));
 

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Path } from "react-native-svg";
-import { blendColors } from "./colors";
-import { tween } from "./zoom";
+import { blendColors } from "../rendering/colors";
+import { tween } from "../rendering/zoom";
 
 const FILL_ANIM_MS = 200;
 

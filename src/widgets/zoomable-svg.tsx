@@ -1,16 +1,30 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ElementRef,
+  type ReactNode,
+} from "react";
 import {
   PanResponder,
   Pressable,
   StyleSheet,
   Text,
   View,
-  type AccessibilityProps,
   type GestureResponderEvent,
+  type ViewProps,
 } from "react-native";
-import Svg, { G } from "react-native-svg";
-import { MAP_VIEW_BOX } from "./data/provinces";
-import type { MapMessages } from "./types";
+import Svg, { Defs, G, LinearGradient, Rect, Stop } from "react-native-svg";
+import {
+  MAP_HEIGHT,
+  MAP_MIN_X,
+  MAP_MIN_Y,
+  MAP_VIEW_BOX,
+  MAP_WIDTH,
+} from "../data/provinces";
+import type { MapMessages } from "../models/types";
+import { type MapTheme } from "../models/theme";
 import {
   fitBounds,
   INITIAL_ZOOM,
@@ -21,7 +35,7 @@ import {
   tween,
   type Point,
   type ZoomState,
-} from "./zoom";
+} from "../rendering/zoom";
 
 /** Imperative zoom handle, populated on [apiRef] for the map controller. */
 export interface ZoomApi {
@@ -55,23 +69,26 @@ export function ZoomableSvg({
   showControls,
   maxScale,
   messages,
+  theme,
   apiRef,
   children,
 }: {
   /** Applied to the map only, so the zoom buttons stay reachable. */
-  accessibility: AccessibilityProps;
+  accessibility: ViewProps;
   animated: boolean;
   enabled: boolean;
   showControls: boolean;
   maxScale: number;
   messages: MapMessages;
+  theme: MapTheme;
   apiRef?: { current: ZoomApi | null };
   children: ReactNode;
 }) {
   const [zoom, setZoom] = useState(INITIAL_ZOOM);
   const active = enabled ? zoom : INITIAL_ZOOM;
+  const [bgStart, bgEnd] = theme.backgroundGradient;
 
-  const container = useRef<View>(null);
+  const container = useRef<ElementRef<typeof View>>(null);
   const frame = useRef({ x: 0, y: 0, width: 0, height: 0 });
   const gesture = useRef<Gesture | null>(null);
   const lastTap = useRef<{ time: number; x: number; y: number } | null>(null);
@@ -216,28 +233,63 @@ export function ZoomableSvg({
         {...control.panHandlers}
       >
         <Svg width="100%" height="100%" viewBox={MAP_VIEW_BOX}>
+          {bgStart && bgEnd ? (
+            <>
+              <Defs>
+                <LinearGradient id="drmBg" x1="0" y1="0" x2="0" y2="1">
+                  <Stop offset={0} stopColor={bgStart} />
+                  <Stop offset={1} stopColor={bgEnd} />
+                </LinearGradient>
+              </Defs>
+              <Rect
+                x={MAP_MIN_X}
+                y={MAP_MIN_Y}
+                width={MAP_WIDTH}
+                height={MAP_HEIGHT}
+                fill="url(#drmBg)"
+              />
+            </>
+          ) : null}
           <G transform={`translate(${active.x} ${active.y}) scale(${active.scale})`}>
             {children}
           </G>
         </Svg>
       </View>
       {enabled && showControls ? (
-        <View style={styles.controls}>
+        <View
+          style={[
+            styles.controls,
+            {
+              backgroundColor: theme.surface,
+              borderColor: theme.border,
+              shadowColor: "#0f172a",
+              shadowOpacity: 0.16,
+              shadowRadius: 8,
+              shadowOffset: { width: 0, height: 4 },
+              elevation: theme.elevation,
+            },
+          ]}
+        >
           <ZoomButton
             label={messages.zoomIn}
             text="+"
+            theme={theme}
             disabled={active.scale >= maxScale}
             onPress={() => control.zoomBy(BUTTON_STEP)}
           />
+          <View style={[styles.divider, { backgroundColor: theme.border }]} />
           <ZoomButton
             label={messages.zoomOut}
             text="−"
+            theme={theme}
             disabled={active.scale <= 1}
             onPress={() => control.zoomBy(1 / BUTTON_STEP)}
           />
+          <View style={[styles.divider, { backgroundColor: theme.border }]} />
           <ZoomButton
             label={messages.resetZoom}
             text="⟲"
+            theme={theme}
             disabled={active.scale <= 1}
             onPress={control.reset}
           />
@@ -250,11 +302,13 @@ export function ZoomableSvg({
 function ZoomButton({
   label,
   text,
+  theme,
   disabled,
   onPress,
 }: {
   label: string;
   text: string;
+  theme: MapTheme;
   disabled: boolean;
   onPress: () => void;
 }) {
@@ -267,7 +321,7 @@ function ZoomButton({
       onPress={onPress}
       style={[styles.button, disabled && styles.buttonDisabled]}
     >
-      <Text allowFontScaling={false} style={styles.buttonText}>
+      <Text allowFontScaling={false} style={[styles.buttonText, { color: theme.onSurface }]}>
         {text}
       </Text>
     </Pressable>
@@ -276,18 +330,23 @@ function ZoomButton({
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  // Top right is open sea, so the buttons cover no province at scale 1.
-  controls: { position: "absolute", top: 8, right: 8, flexDirection: "row", gap: 8 },
+  // Top right is open sea, so the buttons cover no province at scale 1. One
+  // grouped pill with hairline dividers.
+  controls: {
+    position: "absolute",
+    top: 10,
+    right: 10,
+    borderRadius: 14,
+    borderWidth: 1,
+    overflow: "hidden",
+  },
+  divider: { width: 40, height: 1 },
   button: {
     width: 40,
     height: 40,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: "#cbd5e1",
-    backgroundColor: "#ffffff",
     alignItems: "center",
     justifyContent: "center",
   },
-  buttonDisabled: { opacity: 0.5 },
-  buttonText: { fontSize: 20, lineHeight: 24, color: "#0f172a" },
+  buttonDisabled: { opacity: 0.4 },
+  buttonText: { fontSize: 20, lineHeight: 24 },
 });

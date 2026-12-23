@@ -1,10 +1,10 @@
-import type { ProvinceId } from "./data/provinces";
+import type { ProvinceId } from "../data/provinces";
 import type {
   MapColors,
   ProvinceData,
   ProvinceDataValue,
   SelectionMode,
-} from "./types";
+} from "../models/types";
 
 export interface DataDomain {
   min: number;

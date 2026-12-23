@@ -7,14 +7,14 @@ import {
   interpolateColor,
   resolveProvinceFill,
   toggleSelection,
-} from "../src/colors";
+} from "../src/rendering/colors";
 import { MAP_HEIGHT, MAP_MIN_X, MAP_WIDTH, PROVINCES } from "../src/data/provinces";
 import {
   findProvinceByName,
   getProvince,
   getProvincesByRegion,
   isProvinceId,
-} from "../src/provinces";
+} from "../src/geography/provinces";
 import {
   clampZoom,
   INITIAL_ZOOM,
@@ -23,7 +23,7 @@ import {
   lerpZoom,
   toViewBox,
   transformZoom,
-} from "../src/zoom";
+} from "../src/rendering/zoom";
 
 describe("provinces", () => {
   it("has 32 unique provinces with geometry", () => {
