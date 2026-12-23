@@ -1,0 +1,66 @@
+{
+  "name": "react-native-dominican-republic-map",
+  "version": "0.1.0",
+  "description": "Interactive Dominican Republic province map for React Native and Expo. Selection, choropleth colors, markers and pinch zoom.",
+  "main": "./lib/index.js",
+  "module": "./lib/index.js",
+  "types": "./lib/index.d.ts",
+  "files": [
+    "lib",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "node -e \"fs.rmSync('lib',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --tsconfig test/tsconfig.json --test test/core.test.ts test/map.test.tsx test/municipalities.test.ts",
+    "check-package": "node --test scripts/check-package-contents.test.mjs && node scripts/check-package-contents.mjs .",
+    "sync-data": "node scripts/sync-data.mjs",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build && npm run check-package"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-native": ">=0.72",
+    "react-native-svg": ">=15"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.1",
+    "@types/react": "^19.1.8",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-native": "^0.88.1",
+    "react-native-svg": "^15.16.2",
+    "tsx": "^4.23.0",
+    "typescript": "^7.0.2"
+  },
+  "keywords": [
+    "react-native",
+    "expo",
+    "ios",
+    "android",
+    "dominican-republic",
+    "republica-dominicana",
+    "map",
+    "mapa",
+    "provincias",
+    "choropleth",
+    "svg"
+  ],
+  "author": {
+    "name": "Luis Aneuris Tavarez De Jesus",
+    "url": "https://www.ltavarez.me/"
+  },
+  "homepage": "https://github.com/uppy19d0/react-native-dominican-republic-map#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/uppy19d0/react-native-dominican-republic-map.git"
+  },
+  "bugs": {
+    "url": "https://github.com/uppy19d0/react-native-dominican-republic-map/issues"
+  },
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

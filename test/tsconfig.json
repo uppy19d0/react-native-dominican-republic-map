@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "paths": {
+      "react-native": ["./mocks/react-native.tsx"],
+      "react-native-svg": ["./mocks/react-native-svg.tsx"]
+    }
+  },
+  "include": [".", "../src"]
+}
