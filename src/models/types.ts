@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import type { StyleProp, ViewStyle } from "react-native";
-import type { Province, ProvinceId } from "./data/provinces";
-import type { Municipality } from "./data/municipalities";
+import type { Province, ProvinceId } from "../data/provinces";
+import type { Municipality } from "../data/municipalities";
 
-export type { Province, ProvinceId } from "./data/provinces";
-export type { Municipality } from "./data/municipalities";
+export type { Province, ProvinceId } from "../data/provinces";
+export type { Municipality } from "../data/municipalities";
 
 export interface MunicipalityDataValue {
   value?: number | string | null;

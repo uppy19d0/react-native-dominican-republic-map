@@ -1,13 +1,13 @@
-import { MUNICIPALITIES, type Municipality } from "./data/municipalities";
+import { MUNICIPALITIES, type Municipality } from "../data/municipalities";
 import {
   MUNICIPALITY_BOUNDARIES,
   MUNICIPALITY_BOUNDARY_ATTRIBUTION,
   type MunicipalityBoundary,
-} from "./data/municipality-boundaries";
-import type { ProvinceId } from "./data/provinces";
+} from "../data/municipality-boundaries";
+import type { ProvinceId } from "../data/provinces";
 
-export type { Municipality } from "./data/municipalities";
-export type { MunicipalityBoundary } from "./data/municipality-boundaries";
+export type { Municipality } from "../data/municipalities";
+export type { MunicipalityBoundary } from "../data/municipality-boundaries";
 
 const byProvince = new Map<string, Municipality[]>();
 for (const municipality of MUNICIPALITIES) {

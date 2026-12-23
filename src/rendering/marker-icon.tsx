@@ -1,5 +1,5 @@
 import { Circle, G, Path, Rect } from "react-native-svg";
-import type { MapMarkerIcon } from "./types";
+import type { MapMarkerIcon } from "../models/types";
 
 /** Built-in marker glyphs, drawn centered on (0,0) in viewBox units. */
 export function MarkerIcon({

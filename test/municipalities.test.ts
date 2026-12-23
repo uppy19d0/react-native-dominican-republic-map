@@ -10,7 +10,7 @@ import {
   getProvinceMainMunicipality,
   getProvinceMunicipalities,
   isMunicipalityId,
-} from "../src/municipalities";
+} from "../src/geography/municipalities";
 
 describe("municipalities", () => {
   it("has 158 municipalities with province-scoped ids", () => {

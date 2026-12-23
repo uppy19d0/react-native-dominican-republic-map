@@ -9,8 +9,8 @@ import {
   type GestureResponderEvent,
 } from "react-native";
 import Svg, { G } from "react-native-svg";
-import { MAP_VIEW_BOX } from "./data/provinces";
-import type { MapMessages } from "./types";
+import { MAP_VIEW_BOX } from "../data/provinces";
+import type { MapMessages } from "../models/types";
 import {
   fitBounds,
   INITIAL_ZOOM,
@@ -21,7 +21,7 @@ import {
   tween,
   type Point,
   type ZoomState,
-} from "./zoom";
+} from "../rendering/zoom";
 
 /** Imperative zoom handle, populated on [apiRef] for the map controller. */
 export interface ZoomApi {

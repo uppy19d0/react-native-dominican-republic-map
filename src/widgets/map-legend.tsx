@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
-import { DEFAULT_COLOR_SCALE } from "./colors";
+import { DEFAULT_COLOR_SCALE } from "../rendering/colors";
 
 export interface MapLegendProps {
   /** Low → high colors. Defaults to the built-in blue scale. */

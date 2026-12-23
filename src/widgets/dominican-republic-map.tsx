@@ -13,7 +13,7 @@ import {
   getDataDomain,
   resolveProvinceFill,
   toggleSelection,
-} from "./colors";
+} from "../rendering/colors";
 import {
   MAP_HEIGHT,
   MAP_NAME_ES,
@@ -21,14 +21,14 @@ import {
   PROVINCES,
   type Province,
   type ProvinceId,
-} from "./data/provinces";
-import { AnimatedFillPath } from "./AnimatedFillPath";
-import { MapLegend } from "./MapLegend";
-import { MarkerIcon } from "./MarkerIcon";
-import { MunicipalityMap } from "./MunicipalityMap";
-import { findProvinceByName, getProvince, normalizeProvinceSearch } from "./provinces";
-import type { DominicanRepublicMapProps, MapMessages } from "./types";
-import { ZoomableSvg, type ZoomApi } from "./ZoomableSvg";
+} from "../data/provinces";
+import { AnimatedFillPath } from "./animated-fill-path";
+import { MapLegend } from "./map-legend";
+import { MarkerIcon } from "../rendering/marker-icon";
+import { MunicipalityMap } from "./municipality-map";
+import { findProvinceByName, getProvince, normalizeProvinceSearch } from "../geography/provinces";
+import type { DominicanRepublicMapProps, MapMessages } from "../models/types";
+import { ZoomableSvg, type ZoomApi } from "./zoomable-svg";
 
 const DEFAULT_MESSAGES: MapMessages = {
   zoomIn: "Acercar",

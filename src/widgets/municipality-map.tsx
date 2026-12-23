@@ -9,9 +9,9 @@ import {
   type ViewStyle,
 } from "react-native";
 import Svg from "react-native-svg";
-import { AnimatedFillPath } from "./AnimatedFillPath";
-import { DEFAULT_COLORS } from "./colors";
-import type { Province } from "./data/provinces";
+import { AnimatedFillPath } from "./animated-fill-path";
+import { DEFAULT_COLORS } from "../rendering/colors";
+import type { Province } from "../data/provinces";
 import {
   getBoundaryAttribution,
   getMissingMunicipalities,
@@ -19,13 +19,13 @@ import {
   getProvinceBoundaries,
   getProvinceMunicipalities,
   type Municipality,
-} from "./municipalities";
+} from "../geography/municipalities";
 import type {
   MapColors,
   MunicipalityData,
   MunicipalityMessages,
   MunicipalityStyleResolver,
-} from "./types";
+} from "../models/types";
 
 const DEFAULT_MESSAGES: MunicipalityMessages = {
   back: "← Provincias",
