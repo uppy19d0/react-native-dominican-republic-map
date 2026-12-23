@@ -1,7 +1,7 @@
 {
   "name": "react-native-dominican-republic-map",
-  "version": "0.1.0",
-  "description": "Interactive Dominican Republic province map for React Native and Expo. Selection, choropleth colors, markers and pinch zoom.",
+  "version": "0.2.0",
+  "description": "Interactive Dominican Republic map for React Native and Expo: 32 provinces and municipalities, a themeable light/dark look, selection, choropleth, markers, search, zoom, a bottom-sheet callout and a drill-down to municipalities.",
   "main": "./lib/index.js",
   "module": "./lib/index.js",
   "types": "./lib/index.d.ts",
