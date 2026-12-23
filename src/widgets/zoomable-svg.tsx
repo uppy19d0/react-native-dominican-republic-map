@@ -1,12 +1,19 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ElementRef,
+  type ReactNode,
+} from "react";
 import {
   PanResponder,
   Pressable,
   StyleSheet,
   Text,
   View,
-  type AccessibilityProps,
   type GestureResponderEvent,
+  type ViewProps,
 } from "react-native";
 import Svg, { Defs, G, LinearGradient, Rect, Stop } from "react-native-svg";
 import {
@@ -67,7 +74,7 @@ export function ZoomableSvg({
   children,
 }: {
   /** Applied to the map only, so the zoom buttons stay reachable. */
-  accessibility: AccessibilityProps;
+  accessibility: ViewProps;
   animated: boolean;
   enabled: boolean;
   showControls: boolean;
@@ -81,7 +88,7 @@ export function ZoomableSvg({
   const active = enabled ? zoom : INITIAL_ZOOM;
   const [bgStart, bgEnd] = theme.backgroundGradient;
 
-  const container = useRef<View>(null);
+  const container = useRef<ElementRef<typeof View>>(null);
   const frame = useRef({ x: 0, y: 0, width: 0, height: 0 });
   const gesture = useRef<Gesture | null>(null);
   const lastTap = useRef<{ time: number; x: number; y: number } | null>(null);
