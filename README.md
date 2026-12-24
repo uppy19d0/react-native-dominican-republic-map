@@ -5,6 +5,8 @@ Expo. Native SVG, no WebView. Written in TypeScript.
 
 Mapa interactivo de las 32 provincias de la República Dominicana para React Native y Expo.
 
+![Demo](https://raw.githubusercontent.com/uppy19d0/react-native-dominican-republic-map/main/assets/demo.gif)
+
 ## Install
 
 ```sh
