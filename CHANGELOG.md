@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- Add the demo GIF to the README (shown on npm).
+
 ## 0.3.0
 
 - Named palettes (`MAP_PALETTES`: blue, teal, green, amber, rose, purple, indigo, slate) selectable via the new `palette` prop.
